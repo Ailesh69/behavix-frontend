@@ -253,7 +253,7 @@ function Bento() {
             <div className={tile}>
               <h3 className="text-2xl font-semibold">LLM brief, on request</h3>
               <p className="num mt-6 inline-block rounded-full border border-[#bf5af2]/40 bg-[#bf5af2]/10 px-3 py-1 text-xs text-[#dabaff]">
-                Groq · llama-3.3-70b-versatile
+                Groq · openai/gpt-oss-120b
               </p>
               <p className="mt-6 text-lg text-text-secondary">
                 Runs only when you click Generate, and sees only your

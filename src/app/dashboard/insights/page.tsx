@@ -46,7 +46,7 @@ export default function InsightsPage() {
             Written analysis
           </h1>
           <p className="mt-3 max-w-xl text-lg text-text-secondary">
-            Behavix sends your workspace stats to Groq llama-3.3-70b-versatile
+            Behavix sends your workspace stats to Groq openai/gpt-oss-120b
             and shows the short brief it writes. Runs only when you click Generate.
           </p>
         </div>
@@ -104,7 +104,7 @@ export default function InsightsPage() {
               {insights}
             </div>
             <footer className="border-t border-white/[0.06] px-8 py-4 text-xs text-text-tertiary">
-              Written by Groq llama-3.3-70b-versatile from your workspace data only.
+              Written by Groq openai/gpt-oss-120b from your workspace data only.
               Check the numbers before acting on it.
             </footer>
           </motion.article>
