@@ -1,355 +1,380 @@
 "use client";
-import { useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
-import { BarChart3, ArrowRight, Check, Menu, X, Zap, Brain, Shield, Globe } from "lucide-react";
+import { useRef } from "react";
+import Link from "next/link";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ChevronRight } from "lucide-react";
+import { Logo } from "@/components/Logo";
+import { Reveal } from "@/components/Motion";
 
-export default function Home() {
-  const [menuOpen, setMenuOpen] = useState(false);
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL || "https://behavix-backend.onrender.com";
+const REPO = "https://github.com/Ailesh69/behavix";
+const ease = [0.16, 1, 0.3, 1] as const;
+
+const codeSnippet = `fetch("${API_BASE}/events", {
+  method: "POST",
+  headers: {
+    "X-API-Key": "<your-64-char-key>",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    event_type: "page_visit",
+    page_url: "/pricing",
+    user_id: "u_8421",
+  }),
+});`;
+
+export default function Landing() {
+  return (
+    <main className="min-h-screen overflow-x-clip bg-canvas text-text-primary">
+      <Nav />
+      <Hero />
+      <CodeWindow />
+      <Bento />
+      <DoesNot />
+      <CTA />
+      <Footer />
+    </main>
+  );
+}
+
+function Nav() {
+  return (
+    <header className="glass sticky top-0 z-40 border-b border-white/[0.06]">
+      <div className="mx-auto flex h-12 max-w-[1024px] items-center justify-between px-6">
+        <Logo />
+        <nav className="flex items-center gap-6 text-xs text-[#d2d2d7]">
+          <a href={REPO} className="transition-colors hover:text-white">
+            GitHub
+          </a>
+          <Link href="/login" className="transition-colors hover:text-white">
+            Log in
+          </Link>
+          <Link href="/register" className="btn-primary-sm">
+            Create account
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function Hero() {
+  const item = (i: number) => ({
+    initial: { opacity: 0, y: 28, filter: "blur(10px)" },
+    animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+    transition: { duration: 0.8, delay: 0.05 + i * 0.08, ease },
+  });
+  return (
+    <section className="relative px-6 pb-16 pt-24 text-center md:pb-24 md:pt-36">
+      <motion.div
+        aria-hidden
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 2, ease }}
+        className="pointer-events-none absolute left-1/2 top-0 -z-0 h-[640px] w-[1100px] -translate-x-1/2 rounded-full blur-[120px]"
+        style={{
+          background:
+            "radial-gradient(closest-side, rgba(41,151,255,0.38), rgba(124,58,237,0.28) 50%, rgba(236,72,153,0.12) 75%, transparent)",
+        }}
+      />
+      <div className="relative mx-auto max-w-[1100px]">
+        <motion.h1
+          {...item(0)}
+          className="text-balance text-5xl font-semibold md:text-6xl lg:text-[76px]"
+        >
+          A minimal event endpoint.{" "}
+          <span className="text-sheen block">And a dashboard to read&nbsp;it.</span>
+        </motion.h1>
+        <motion.p
+          {...item(1)}
+          className="mx-auto mt-8 max-w-[680px] text-lg text-text-secondary md:text-xl"
+        >
+          Behavix is a FastAPI service and a Next.js dashboard. You POST four
+          kinds of event with an API key. You log in and see the last 30 days.
+          You can ask the LLM for a short written analysis of your own data.
+        </motion.p>
+        <motion.div
+          {...item(2)}
+          className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4"
+        >
+          <Link href="/register" className="btn-primary">
+            Create a free workspace
+          </Link>
+          <a href={REPO} className="link-chevron text-[17px]">
+            Read the source
+            <ChevronRight size={16} strokeWidth={2.25} />
+          </a>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+// Signature moment: the "product shot" tilts up and settles as it scrolls in.
+function CodeWindow() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "center center"],
+  });
+  const rotateX = useTransform(scrollYProgress, [0, 1], [22, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.86, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 0.5], [0.3, 1]);
 
   return (
-    <main className="min-h-screen bg-[#f5f5f0] overflow-x-hidden font-sans">
-
-      {/* NAVBAR */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#f5f5f0]/90 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-8 py-5 flex items-center justify-between">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }} className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-[#ff5c00] rounded-md flex items-center justify-center">
-              <BarChart3 size={16} color="white" />
-            </div>
-            <span className="text-lg font-bold text-[#111]">Behavix</span>
-          </motion.div>
-
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.1 }} className="hidden md:flex items-center gap-10">
-            <a href="#features" className="text-sm text-gray-500 hover:text-[#111] transition-colors">Solutions</a>
-            <a href="#how-it-works" className="text-sm text-gray-500 hover:text-[#111] transition-colors">How it works</a>
-            <a href="#pricing" className="text-sm text-gray-500 hover:text-[#111] transition-colors">Pricing</a>
-            <a href="#" className="text-sm text-gray-500 hover:text-[#111] transition-colors">Contacts</a>
-          </motion.div>
-
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.2 }} className="hidden md:flex items-center gap-4">
-            <a href="/login" className="text-sm text-gray-500 hover:text-[#111] transition-colors">Log in</a>
-            <a href="/register" className="bg-[#ff5c00] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#e05000] transition-all hover:scale-105">
-              Get Started
-            </a>
-          </motion.div>
-
-          <button className="md:hidden" onClick={() => setMenuOpen(!menuOpen)}>
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
-        {menuOpen && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="md:hidden px-8 py-4 flex flex-col gap-4 border-t border-gray-200">
-            <a href="#features" className="text-gray-600 text-sm">Solutions</a>
-            <a href="#how-it-works" className="text-gray-600 text-sm">How it works</a>
-            <a href="#pricing" className="text-gray-600 text-sm">Pricing</a>
-            <a href="/register" className="bg-[#ff5c00] text-white px-4 py-2 rounded-lg text-sm font-semibold w-full text-center">Get Started</a>
-          </motion.div>
-        )}
-      </nav>
-
-      {/* HERO */}
-      <section className="min-h-screen flex flex-col justify-between pt-24 px-8 max-w-7xl mx-auto">
-        <div className="flex-1 flex flex-col justify-center">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="flex items-center gap-2 mb-8">
-            <span className="w-2 h-2 bg-[#ff5c00] rounded-full animate-pulse"></span>
-            <span className="text-sm text-gray-500 font-medium">AI-Powered User Analytics</span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 60 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: "easeOut" }}
-            className="text-[12vw] md:text-[10vw] font-black text-[#111] leading-none tracking-tighter uppercase mb-8"
-          >
-            KNOW YOUR<br />
-            <span className="text-[#ff5c00]">USERS.</span><br />
-            WIN FASTER.
-          </motion.h1>
-
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.4 }}
-              className="text-gray-500 text-lg max-w-md leading-relaxed"
-            >
-              We track every click, visit, and signup in your product — then use AI to tell you exactly what to do next.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, delay: 0.5 }}
-              className="flex gap-3"
-            >
-              <a href="/register" className="bg-[#ff5c00] text-white px-8 py-4 rounded-xl font-bold hover:bg-[#e05000] transition-all hover:scale-105 flex items-center gap-2">
-                Get Started <ArrowRight size={18} />
-              </a>
-              <button className="border border-gray-300 text-gray-600 px-8 py-4 rounded-xl font-medium hover:border-gray-500 transition-all">
-                View Demo
-              </button>
-            </motion.div>
+    <section className="px-6 pb-28 md:pb-40" style={{ perspective: 1400 }}>
+      <motion.div
+        ref={ref}
+        style={{ rotateX, scale, opacity, transformOrigin: "50% 100%" }}
+        className="mx-auto max-w-[880px]"
+      >
+        <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0d0d0f] shadow-[0_40px_120px_-30px_rgba(41,151,255,0.35),0_0_0_1px_rgba(255,255,255,0.04)]">
+          <div className="flex items-center gap-2 border-b border-white/[0.06] bg-white/[0.02] px-4 py-3">
+            <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+            <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
+            <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+            <span className="num ml-3 text-xs text-text-tertiary">
+              POST /events
+            </span>
+            <span className="num ml-auto hidden text-xs text-text-tertiary sm:inline">
+              any client · any language
+            </span>
           </div>
+          <pre className="num overflow-x-auto px-6 py-6 text-[13px] leading-[1.75] text-[#d2d2d7] md:px-8 md:text-[15px]">
+            <Highlighted code={codeSnippet} />
+          </pre>
         </div>
+      </motion.div>
+      <Reveal className="mx-auto mt-8 max-w-[880px] text-center">
+        <p className="text-sm text-text-tertiary">
+          Base URL is the Render deployment. Point{" "}
+          <code className="num text-text-secondary">NEXT_PUBLIC_API_URL</code>{" "}
+          at your own backend if you self-host.
+        </p>
+      </Reveal>
+    </section>
+  );
+}
 
-        {/* BOTTOM CARDS */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.7 }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-4 pb-12 mt-16"
-        >
-          <div className="bg-[#ff5c00] rounded-2xl p-6 text-white">
-            <div className="flex items-center gap-2 mb-4">
-              <BarChart3 size={18} />
-              <span className="text-sm font-medium opacity-80">Live Analytics</span>
-            </div>
-            <p className="text-2xl font-black mb-1">124.5K</p>
-            <p className="text-sm opacity-70">Events tracked today</p>
-            <div className="mt-4 flex items-end gap-0.5 h-12">
-              {[40,65,45,80,55,90,70,85,60,95,75,100,65,88,72].map((h, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ height: 0 }}
-                  animate={{ height: `${h}%` }}
-                  transition={{ duration: 0.5, delay: 0.8 + i * 0.03 }}
-                  className="flex-1 bg-white/40 rounded-sm"
-                />
-              ))}
-            </div>
-          </div>
+// Xcode-dark-style colouring: strings, object keys, and call names.
+function Highlighted({ code }: { code: string }) {
+  const parts = code.split(/("(?:[^"\\]|\\.)*"|\b[a-z_]+(?=:)|\b(?:fetch|JSON|stringify)\b)/g);
+  return (
+    <>
+      {parts.map((p, i) => {
+        if (p.startsWith('"'))
+          return (
+            <span key={i} className="text-[#ff8170]">
+              {p}
+            </span>
+          );
+        if (/^(fetch|JSON|stringify)$/.test(p))
+          return (
+            <span key={i} className="text-[#67b7a4]">
+              {p}
+            </span>
+          );
+        if (/^[a-z_]+$/.test(p))
+          return (
+            <span key={i} className="text-[#dabaff]">
+              {p}
+            </span>
+          );
+        return <span key={i}>{p}</span>;
+      })}
+    </>
+  );
+}
 
-          <div className="bg-[#111] rounded-2xl p-6 text-white">
-            <div className="flex items-center gap-2 mb-4">
-              <Brain size={18} className="text-[#ff5c00]" />
-              <span className="text-sm font-medium text-gray-400">AI Insight</span>
+const EVENTS = [
+  { name: "page_visit", color: "#2997ff" },
+  { name: "button_click", color: "#bf5af2" },
+  { name: "feature_usage", color: "#ff375f" },
+  { name: "signup", color: "#30d158" },
+];
+
+function Bento() {
+  const tile =
+    "group relative h-full overflow-hidden rounded-2xl bg-tile p-8 transition-transform duration-500 ease-out hover:scale-[1.012] md:p-10";
+  return (
+    <section className="px-6 pb-28 md:pb-40">
+      <div className="mx-auto max-w-[1024px]">
+        <Reveal>
+          <h2 className="text-center text-4xl font-semibold md:text-5xl">
+            What it does
+          </h2>
+        </Reveal>
+
+        <div className="mt-14 grid gap-5 md:grid-cols-3">
+          <Reveal className="md:col-span-2">
+            <div className={tile}>
+              <h3 className="text-2xl font-semibold md:text-3xl">
+                Four event types,
+                <span className="text-text-tertiary"> enforced server-side</span>
+              </h3>
+              <ul className="mt-10 space-y-3">
+                {EVENTS.map((e) => (
+                  <li
+                    key={e.name}
+                    className="num flex items-center gap-4 text-xl text-text-primary md:text-2xl"
+                  >
+                    <span
+                      className="h-2.5 w-2.5 rounded-full transition-transform duration-500 group-hover:scale-125"
+                      style={{ background: e.color, boxShadow: `0 0 16px ${e.color}` }}
+                    />
+                    {e.name}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="text-sm text-gray-300 leading-relaxed">
-              Your checkout page has <span className="text-[#ff5c00] font-bold">60% drop-off</span>. Simplify the form to increase conversions by an estimated 23%.
-            </p>
-            <div className="mt-4 flex items-center gap-2">
-              <div className="w-6 h-6 bg-[#ff5c00] rounded-full flex items-center justify-center">
-                <Brain size={12} />
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <div className={tile}>
+              <p
+                className="font-display text-[120px] font-semibold leading-none tracking-[-0.05em]"
+                style={{
+                  background: "linear-gradient(180deg,#f5f5f7,#2997ff)",
+                  WebkitBackgroundClip: "text",
+                  color: "transparent",
+                }}
+              >
+                30
+              </p>
+              <p className="mt-4 text-lg text-text-secondary">
+                <span className="text-text-primary">days of trends</span>, top
+                pages, top buttons, feature adoption and suspicious sign-up IPs.
+              </p>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.05}>
+            <div className={tile}>
+              <h3 className="text-2xl font-semibold">LLM brief, on request</h3>
+              <p className="num mt-6 inline-block rounded-full border border-[#bf5af2]/40 bg-[#bf5af2]/10 px-3 py-1 text-xs text-[#dabaff]">
+                Groq · llama-3.3-70b-versatile
+              </p>
+              <p className="mt-6 text-lg text-text-secondary">
+                Runs only when you click Generate, and sees only your
+                workspace&apos;s stats.
+              </p>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.15} className="md:col-span-2">
+            <div className={tile}>
+              <h3 className="text-2xl font-semibold md:text-3xl">
+                One workspace, one key
+              </h3>
+              <p className="mt-3 max-w-lg text-lg text-text-secondary">
+                JWT for the dashboard, a 64-character API key for events.
+                Rotate the key any time.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-[5px]" aria-hidden>
+                {Array.from({ length: 64 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="h-2 w-2 rounded-full bg-white/15 transition-colors duration-700 group-hover:bg-accent-link"
+                    style={{ transitionDelay: `${i * 12}ms` }}
+                  />
+                ))}
               </div>
-              <span className="text-xs text-gray-500">Powered by Groq LLaMA 3.3</span>
             </div>
-          </div>
-
-          <div className="bg-white border border-gray-100 rounded-2xl p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <Shield size={18} className="text-[#ff5c00]" />
-              <span className="text-sm font-medium text-gray-500">Security Alert</span>
-            </div>
-            <p className="text-2xl font-black text-[#111] mb-1">3 IPs</p>
-            <p className="text-sm text-gray-500 mb-4">Flagged for suspicious signups</p>
-            <button className="text-xs text-[#ff5c00] font-semibold flex items-center gap-1 hover:gap-2 transition-all">
-              View details <ArrowRight size={12} />
-            </button>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* STATS BAR */}
-      <section className="bg-[#111] py-12 px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
-          {[
-            { value: "10M+", label: "Events tracked" },
-            { value: "500+", label: "Companies" },
-            { value: "99.9%", label: "Uptime" },
-            { value: "<200ms", label: "API response" },
-          ].map((s, i) => {
-            const ref = useRef(null);
-            const inView = useInView(ref, { once: true });
-            return (
-              <motion.div key={i} ref={ref} initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: i * 0.1 }} className="text-center">
-                <p className="text-3xl font-black text-white mb-1">{s.value}</p>
-                <p className="text-sm text-gray-500">{s.label}</p>
-              </motion.div>
-            );
-          })}
+          </Reveal>
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      {/* FEATURES */}
-      <section id="features" className="py-24 px-8 max-w-7xl mx-auto">
-        {(() => {
-          const ref = useRef(null);
-          const inView = useInView(ref, { once: true, margin: "-100px" });
-          return (
-            <motion.div ref={ref} initial={{ opacity: 0, y: 40 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7 }} className="mb-16">
-              <p className="text-sm text-[#ff5c00] font-semibold mb-4 uppercase tracking-wider">• Features</p>
-              <h2 className="text-5xl md:text-7xl font-black text-[#111] leading-none tracking-tight uppercase">
-                BUILT FOR<br />
-                <span className="text-[#ff5c00]">BUILDERS</span>
-              </h2>
-            </motion.div>
-          );
-        })()}
+function DoesNot() {
+  const rows: [string, string][] = [
+    ["No client SDK.", "There is one HTTP endpoint. Any fetch works."],
+    [
+      "No cookie banner, no identity stitching.",
+      "You pass a user_id or you don't. Behavix never sets a cookie on your visitors.",
+    ],
+    [
+      "No funnels, cohorts or retention curves.",
+      "If you need those, use PostHog or Mixpanel. This project is intentionally smaller.",
+    ],
+    [
+      "No billing, no plans, no team seats.",
+      "Everyone gets the same workspace. If costs start to matter, self-host.",
+    ],
+  ];
+  return (
+    <section className="border-t border-white/[0.06] bg-subtle px-6 py-28 md:py-40">
+      <div className="mx-auto max-w-[880px]">
+        <Reveal>
+          <h2 className="text-4xl font-semibold md:text-5xl">
+            What it doesn&apos;t do
+          </h2>
+        </Reveal>
+        <dl className="mt-16">
+          {rows.map(([h, p], i) => (
+            <Reveal key={h} delay={i * 0.06}>
+              <div className="border-t border-white/[0.08] py-8">
+                <dt className="text-2xl font-semibold md:text-3xl">{h}</dt>
+                <dd className="mt-2 text-lg text-text-secondary">{p}</dd>
+              </div>
+            </Reveal>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {[
-            { icon: <Zap size={20} />, title: "Real-time Event Tracking", desc: "Track page visits, button clicks, signups, and feature usage with a single API call. No complex setup required." },
-            { icon: <Brain size={20} />, title: "AI-Powered Insights", desc: "Groq LLaMA 3.3 analyzes your data and tells you exactly what's working and what needs fixing." },
-            { icon: <Shield size={20} />, title: "Fraud Detection", desc: "Automatically detect suspicious signup patterns and multiple accounts from the same IP." },
-            { icon: <Globe size={20} />, title: "Multi-tenant Architecture", desc: "Each company gets isolated data and API key. Your data never mixes with others." },
-          ].map((f, i) => {
-            const ref = useRef(null);
-            const inView = useInView(ref, { once: true, margin: "-50px" });
-            return (
-              <motion.div
-                key={i}
-                ref={ref}
-                initial={{ opacity: 0, y: 40, scale: 0.97 }}
-                animate={inView ? { opacity: 1, y: 0, scale: 1 } : {}}
-                transition={{ duration: 0.6, delay: i * 0.1 }}
-                className={`rounded-2xl p-8 hover:-translate-y-1 transition-all cursor-pointer group ${i === 0 ? "bg-[#ff5c00] text-white md:col-span-2" : "bg-white border border-gray-100 hover:shadow-xl"}`}
-              >
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-6 ${i === 0 ? "bg-white/20" : "bg-[#ff5c00]/10 text-[#ff5c00] group-hover:bg-[#ff5c00] group-hover:text-white transition-all"}`}>
-                  {f.icon}
-                </div>
-                <h3 className={`text-xl font-bold mb-3 ${i === 0 ? "text-white" : "text-[#111]"}`}>{f.title}</h3>
-                <p className={`leading-relaxed ${i === 0 ? "text-orange-100" : "text-gray-500"}`}>{f.desc}</p>
-              </motion.div>
-            );
-          })}
+function CTA() {
+  return (
+    <section className="relative overflow-hidden px-6 py-32 text-center md:py-44">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-[-300px] left-1/2 h-[600px] w-[1000px] -translate-x-1/2 rounded-full blur-[120px]"
+        style={{
+          background:
+            "radial-gradient(closest-side, rgba(191,90,242,0.35), rgba(41,151,255,0.25) 55%, transparent)",
+        }}
+      />
+      <Reveal className="relative">
+        <h2 className="text-5xl font-semibold md:text-6xl">
+          Free and
+          <br />
+          MIT-licensed
+        </h2>
+        <p className="mt-6 text-xl text-text-secondary">
+          One person built this. Expect it to behave that way.
+        </p>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+          <Link href="/register" className="btn-primary">
+            Create account
+          </Link>
+          <Link href="/login" className="link-chevron text-[17px]">
+            Log in
+            <ChevronRight size={16} strokeWidth={2.25} />
+          </Link>
         </div>
-      </section>
+      </Reveal>
+    </section>
+  );
+}
 
-      {/* HOW IT WORKS */}
-      <section id="how-it-works" className="py-24 px-8 bg-[#111]">
-        <div className="max-w-7xl mx-auto">
-          {(() => {
-            const ref = useRef(null);
-            const inView = useInView(ref, { once: true, margin: "-100px" });
-            return (
-              <motion.div ref={ref} initial={{ opacity: 0, y: 40 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7 }} className="mb-16">
-                <p className="text-sm text-[#ff5c00] font-semibold mb-4 uppercase tracking-wider">• How it works</p>
-                <h2 className="text-5xl md:text-7xl font-black text-white leading-none tracking-tight uppercase">
-                  UP AND RUNNING<br />
-                  <span className="text-[#ff5c00]">IN 5 MINUTES</span>
-                </h2>
-              </motion.div>
-            );
-          })()}
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { step: "01", title: "Register & Get API Key", desc: "Create your Behavix account and receive a unique API key instantly." },
-              { step: "02", title: "Send Events", desc: "Add a single fetch call to your app. Send events whenever users do something." },
-              { step: "03", title: "Get AI Insights", desc: "Log in and let AI tell you exactly what your users love, hate, and want more of." },
-            ].map((s, i) => {
-              const ref = useRef(null);
-              const inView = useInView(ref, { once: true, margin: "-50px" });
-              return (
-                <motion.div
-                  key={i}
-                  ref={ref}
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={inView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.6, delay: i * 0.15 }}
-                  className="bg-[#1a1a1a] rounded-2xl p-8 hover:bg-[#222] transition-all hover:-translate-y-1"
-                >
-                  <p className="text-6xl font-black text-[#ff5c00] opacity-50 mb-6">{s.step}</p>
-                  <h3 className="text-xl font-bold text-white mb-3">{s.title}</h3>
-                  <p className="text-gray-400 leading-relaxed">{s.desc}</p>
-                </motion.div>
-              );
-            })}
-          </div>
+function Footer() {
+  return (
+    <footer className="bg-tile">
+      <div className="mx-auto flex max-w-[1024px] flex-wrap items-center justify-between gap-3 px-6 py-5 text-xs text-text-tertiary">
+        <p>Behavix, built by Ailesh Sharma · MIT</p>
+        <div className="flex items-center gap-5">
+          <a href={REPO} className="transition-colors hover:text-text-primary">
+            GitHub
+          </a>
+          <Link href="/login" className="transition-colors hover:text-text-primary">
+            Log in
+          </Link>
         </div>
-      </section>
-
-      {/* PRICING */}
-      <section id="pricing" className="py-24 px-8 max-w-7xl mx-auto">
-        {(() => {
-          const ref = useRef(null);
-          const inView = useInView(ref, { once: true, margin: "-100px" });
-          return (
-            <motion.div ref={ref} initial={{ opacity: 0, y: 40 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7 }} className="mb-16">
-              <p className="text-sm text-[#ff5c00] font-semibold mb-4 uppercase tracking-wider">• Pricing</p>
-              <h2 className="text-5xl md:text-7xl font-black text-[#111] leading-none tracking-tight uppercase">
-                SIMPLE<br />
-                <span className="text-[#ff5c00]">HONEST PRICING</span>
-              </h2>
-            </motion.div>
-          );
-        })()}
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            { name: "Free", price: "$0", period: "forever", features: ["10,000 events/month", "7-day retention", "Basic analytics", "1 project"], cta: "Get started", highlighted: false },
-            { name: "Startup", price: "$29", period: "per month", features: ["1M events/month", "90-day retention", "AI insights", "5 projects", "Fraud detection"], cta: "Start free trial", highlighted: true },
-            { name: "Enterprise", price: "Custom", period: "contact us", features: ["Unlimited events", "1-year retention", "Priority AI insights", "Unlimited projects", "Dedicated support"], cta: "Contact us", highlighted: false },
-          ].map((p, i) => {
-            const ref = useRef(null);
-            const inView = useInView(ref, { once: true, margin: "-50px" });
-            return (
-              <motion.div
-                key={i}
-                ref={ref}
-                initial={{ opacity: 0, y: 40, scale: 0.97 }}
-                animate={inView ? { opacity: 1, y: 0, scale: 1 } : {}}
-                transition={{ duration: 0.6, delay: i * 0.15 }}
-                className={`rounded-2xl p-8 hover:-translate-y-2 transition-all ${p.highlighted ? "bg-[#ff5c00] text-white shadow-2xl scale-105" : "bg-white border border-gray-100 hover:shadow-xl"}`}
-              >
-                <h3 className={`text-lg font-bold mb-1 ${p.highlighted ? "text-white" : "text-[#111]"}`}>{p.name}</h3>
-                <div className="flex items-end gap-1 mb-6">
-                  <span className={`text-5xl font-black ${p.highlighted ? "text-white" : "text-[#111]"}`}>{p.price}</span>
-                  <span className={`text-sm mb-2 ${p.highlighted ? "text-orange-200" : "text-gray-400"}`}>/{p.period}</span>
-                </div>
-                <ul className="space-y-3 mb-8">
-                  {p.features.map((f, j) => (
-                    <li key={j} className={`flex items-center gap-2 text-sm ${p.highlighted ? "text-orange-100" : "text-gray-600"}`}>
-                      <Check size={14} className={p.highlighted ? "text-white" : "text-[#ff5c00]"} />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <a href="/register" className={`block w-full py-3 rounded-xl font-bold text-sm transition-all hover:scale-105 text-center ${p.highlighted ? "bg-white text-[#ff5c00] hover:bg-orange-50" : "bg-[#111] text-white hover:bg-[#333]"}`}>
-                  {p.cta}
-                </a>
-              </motion.div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-24 px-8 bg-[#ff5c00]">
-        {(() => {
-          const ref = useRef(null);
-          const inView = useInView(ref, { once: true, margin: "-100px" });
-          return (
-            <motion.div ref={ref} initial={{ opacity: 0, y: 40 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.7 }} className="max-w-4xl mx-auto text-center">
-              <h2 className="text-5xl md:text-7xl font-black text-white leading-none tracking-tight uppercase mb-8">
-                READY TO KNOW<br />YOUR USERS?
-              </h2>
-              <a href="/register" className="bg-white text-[#ff5c00] px-10 py-4 rounded-xl font-black text-lg hover:bg-orange-50 transition-all hover:scale-105 inline-flex items-center gap-2">
-                Get started for free <ArrowRight size={20} />
-              </a>
-            </motion.div>
-          );
-        })()}
-      </section>
-
-      {/* FOOTER */}
-      <footer className="py-10 px-8 bg-[#111]">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-[#ff5c00] rounded-md flex items-center justify-center">
-              <BarChart3 size={14} color="white" />
-            </div>
-            <span className="font-bold text-white">Behavix</span>
-          </div>
-          <p className="text-gray-500 text-sm">© 2026 Behavix. Built by Ailesh Sharma.</p>
-          <div className="flex gap-6 text-sm text-gray-500">
-            <a href="#" className="hover:text-white transition-colors">Privacy</a>
-            <a href="#" className="hover:text-white transition-colors">Terms</a>
-            <a href="#" className="hover:text-white transition-colors">Contact</a>
-          </div>
-        </div>
-      </footer>
-
-    </main>
+      </div>
+    </footer>
   );
 }

@@ -1,131 +1,139 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { BarChart3, LayoutDashboard, Brain, Settings, LogOut, Menu, X } from "lucide-react";
-import { motion } from "framer-motion";
+import { Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Logo } from "@/components/Logo";
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+const nav = [
+  { label: "Overview", href: "/dashboard" },
+  { label: "Insights", href: "/dashboard/insights" },
+  { label: "Settings", href: "/dashboard/settings" },
+];
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-  const token = localStorage.getItem("token");
-  if (!token) {
-    router.push("/login");
-    return;
-  }
-  // Check if token is expired
-  try {
-    const payload = JSON.parse(atob(token.split(".")[1]));
-    if (payload.exp * 1000 < Date.now()) {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+    try {
+      const [, payloadPart] = token.split(".");
+      const payload = JSON.parse(atob(payloadPart));
+      if (payload.exp && payload.exp * 1000 < Date.now()) {
+        localStorage.removeItem("token");
+        router.push("/login");
+      }
+    } catch {
       localStorage.removeItem("token");
       router.push("/login");
     }
-  } catch {
-    localStorage.removeItem("token");
-    router.push("/login");
-  }
-}, []);
+  }, [router]);
 
   function handleLogout() {
     localStorage.removeItem("token");
     router.push("/login");
   }
 
-  const navItems = [
-    { icon: <LayoutDashboard size={16} />, label: "Overview", href: "/dashboard" },
-    { icon: <Brain size={16} />, label: "AI Insights", href: "/dashboard/insights" },
-    { icon: <Settings size={16} />, label: "Settings", href: "/dashboard/settings" },
-  ];
-
   return (
-    <div className="min-h-screen bg-[#f5f5f0]">
-      {/* TOP NAVBAR */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#111] border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
-          {/* LOGO */}
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-[#ff5c00] rounded-md flex items-center justify-center">
-              <BarChart3 size={16} color="white" />
-            </div>
-            <span className="font-bold text-white text-base">Behavix</span>
+    <div className="min-h-screen bg-canvas text-text-primary">
+      <header className="glass sticky top-0 z-30 border-b border-white/[0.06]">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-5 md:px-8">
+          <div className="flex items-center gap-8">
+            <Logo href="/dashboard" />
+            <nav className="hidden items-center gap-1 md:flex">
+              {nav.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={
+                      "relative rounded-full px-4 py-1.5 text-sm transition-colors duration-200 " +
+                      (active
+                        ? "text-text-primary"
+                        : "text-text-secondary hover:text-text-primary")
+                    }
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="nav-pill"
+                        aria-hidden
+                        className="absolute inset-0 rounded-full bg-white/[0.1]"
+                        transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                      />
+                    )}
+                    <span className="relative">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
 
-          {/* NAV ITEMS */}
-          <div className="hidden md:flex items-center gap-2">
-            {navItems.map((item, i) => {
-              const isActive = pathname === item.href;
-              return (
-                <motion.a
-                  key={i}
-                  href={item.href}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className={`flex items-center gap-2 rounded-xl font-medium transition-all ${
-                    isActive
-                      ? "bg-[#ff5c00] text-white shadow-lg shadow-orange-500/30 px-6 py-3 text-base"
-                      : "text-gray-400 hover:text-white hover:bg-white/10 px-6 py-3 text-base"
-                  }`}
-                >
-                  {item.icon}
-                  {item.label}
-                </motion.a>
-              );
-            })}
-          </div>
+          <button
+            onClick={handleLogout}
+            className="hidden rounded-full px-4 py-1.5 text-sm text-text-secondary transition-colors hover:bg-white/[0.06] hover:text-text-primary md:inline-flex"
+          >
+            Log out
+          </button>
 
-          {/* LOGOUT */}
-          <div className="hidden md:flex items-center gap-3">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={handleLogout}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-gray-400 hover:text-red-400 hover:bg-red-400/10 transition-all"
-            >
-              <LogOut size={16} />
-              Logout
-            </motion.button>
-          </div>
-
-          {/* MOBILE MENU BUTTON */}
-          <button className="md:hidden text-white" onClick={() => setMenuOpen(!menuOpen)}>
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          <button
+            className="rounded-full p-2 text-text-primary transition-colors hover:bg-white/[0.06] md:hidden"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="Toggle navigation"
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
 
-        {/* MOBILE MENU */}
-        {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            className="md:hidden px-6 py-4 flex flex-col gap-2 border-t border-white/10"
-          >
-            {navItems.map((item, i) => (
-
-               <a key={i}
-                href={item.href}
-                className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium text-gray-400 hover:text-white hover:bg-white/10 transition-all"
-              >
-                {item.icon}
-                {item.label}
-              </a>
-            ))}
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium text-red-400 hover:bg-red-400/10 transition-all"
+        <AnimatePresence initial={false}>
+          {menuOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden border-t border-white/[0.06] md:hidden"
             >
-              <LogOut size={16} />
-              Logout
-            </button>
-          </motion.div>
-        )}
-      </nav>
+              <nav className="mx-auto flex max-w-7xl flex-col px-5 py-3">
+                {nav.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={
+                      "py-2.5 text-xl font-semibold " +
+                      (pathname === item.href ? "text-text-primary" : "text-text-secondary")
+                    }
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                <button
+                  onClick={handleLogout}
+                  className="py-2.5 text-left text-xl font-semibold text-text-tertiary"
+                >
+                  Log out
+                </button>
+              </nav>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
 
-      {/* MAIN CONTENT */}
-      <main className="pt-16">
-        {children}
-      </main>
+      <main>{children}</main>
     </div>
   );
 }

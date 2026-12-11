@@ -1,29 +1,38 @@
 "use client";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Key, RefreshCw, Copy, Check } from "lucide-react";
 import axios from "axios";
+import { Reveal } from "@/components/Motion";
+import { Check, Copy, RefreshCw } from "lucide-react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
+type Company = {
+  name?: string;
+  email?: string;
+  api_key?: string;
+  created_at?: string;
+};
 
 export default function SettingsPage() {
-  const [company, setCompany] = useState<any>(null);
+  const [company, setCompany] = useState<Company | null>(null);
   const [loading, setLoading] = useState(true);
   const [regenerating, setRegenerating] = useState(false);
+  const [confirmRegenerate, setConfirmRegenerate] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  function getToken() {
-    return localStorage.getItem("token");
+  function authHeaders() {
+    return { Authorization: `Bearer ${localStorage.getItem("token")}` };
   }
 
   async function fetchCompany() {
     try {
-      const res = await axios.get(`${API_URL}/company/me`, {
-        headers: { Authorization: `Bearer ${getToken()}` }
+      const res = await axios.get<Company>(`${API_URL}/company/me`, {
+        headers: authHeaders(),
       });
       setCompany(res.data);
-    } catch (e) {
-      console.error(e);
+    } catch {
+      /* ignore */
     } finally {
       setLoading(false);
     }
@@ -32,134 +41,171 @@ export default function SettingsPage() {
   async function regenerateKey() {
     setRegenerating(true);
     try {
-      const res = await axios.post(`${API_URL}/company/regenerate-key`, {}, {
-        headers: { Authorization: `Bearer ${getToken()}` }
-      });
+      const res = await axios.post<Company>(
+        `${API_URL}/company/regenerate-key`,
+        {},
+        { headers: authHeaders() },
+      );
       setCompany(res.data);
-    } catch (e) {
-      console.error(e);
+      setConfirmRegenerate(false);
+    } catch {
+      /* ignore */
     } finally {
       setRegenerating(false);
     }
   }
 
-  function copyKey() {
-    navigator.clipboard.writeText(company?.api_key);
+  async function copyKey() {
+    if (!company?.api_key) return;
+    await navigator.clipboard.writeText(company.api_key);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopied(false), 1500);
   }
 
-  useEffect(() => { fetchCompany(); }, []);
-
-  if (loading) return (
-    <div className="flex items-center justify-center h-screen">
-      <div className="w-8 h-8 border-4 border-[#ff5c00] border-t-transparent rounded-full animate-spin"></div>
-    </div>
-  );
+  useEffect(() => {
+    fetchCompany();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <div className="p-6 md:p-10 max-w-3xl mx-auto">
-      <div className="mb-10">
-        <h1 className="text-3xl font-black text-[#111]">Settings</h1>
-        <p className="text-gray-500 text-sm mt-1">Manage your company and API key.</p>
+    <div className="mx-auto max-w-3xl px-5 py-10 md:px-8 md:py-14">
+      <div>
+        <h1 className="text-4xl font-semibold md:text-5xl">Settings</h1>
       </div>
 
-      {/* COMPANY INFO */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white border border-gray-100 rounded-2xl p-6 mb-6">
-        <h2 className="font-bold text-[#111] mb-4">Company Info</h2>
-        <div className="space-y-3">
-          <div>
-            <p className="text-xs text-gray-500 mb-1">Company Name</p>
-            <p className="text-sm font-medium text-[#111]">{company?.name}</p>
-          </div>
-          <div>
-            <p className="text-xs text-gray-500 mb-1">Email</p>
-            <p className="text-sm font-medium text-[#111]">{company?.email}</p>
-          </div>
-          <div>
-            <p className="text-xs text-gray-500 mb-1">Member since</p>
-            <p className="text-sm font-medium text-[#111]">{new Date(company?.created_at).toLocaleDateString()}</p>
-          </div>
-        </div>
-      </motion.div>
+      <Section title="Company">
+        <KV label="Name" value={loading ? "—" : company?.name || "—"} />
+        <KV label="Email" value={loading ? "—" : company?.email || "—"} />
+        <KV
+          label="Member since"
+          value={
+            loading
+              ? "—"
+              : company?.created_at
+                ? new Date(company.created_at).toLocaleDateString()
+                : "—"
+          }
+        />
+      </Section>
 
-      {/* API KEY */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-white border border-gray-100 rounded-2xl p-6 mb-6">
-        <div className="flex items-center gap-2 mb-4">
-          <Key size={16} className="text-[#ff5c00]" />
-          <h2 className="font-bold text-[#111]">API Key</h2>
-        </div>
-        <p className="text-xs text-gray-500 mb-3">Use this key to send events to Behavix from your product.</p>
-        <div className="bg-[#111] rounded-xl p-4 flex items-center justify-between gap-4 mb-4">
-          <p className="text-white font-mono text-xs break-all">{company?.api_key}</p>
-          <button onClick={copyKey} className="shrink-0 bg-[#ff5c00] text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 hover:bg-[#e05000] transition-colors">
-            {copied ? <><Check size={12} /> Copied!</> : <><Copy size={12} /> Copy</>}
+      <Section title="API key">
+        <p className="text-sm text-text-secondary">
+          Send events with this key in the <code className="num text-text-primary">X-API-Key</code> header.
+        </p>
+
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-black px-4 py-3">
+          <p className="num truncate text-xs text-white/90">
+            {loading ? "loading…" : company?.api_key || "—"}
+          </p>
+          <button
+            onClick={copyKey}
+            disabled={!company?.api_key}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-xs text-white transition-colors hover:border-white/40 hover:bg-white/5 disabled:opacity-50"
+          >
+            {copied ? (
+              <>
+                <Check size={12} strokeWidth={2.25} /> Copied
+              </>
+            ) : (
+              <>
+                <Copy size={12} strokeWidth={2.25} /> Copy
+              </>
+            )}
           </button>
         </div>
-        <button
-          onClick={regenerateKey}
-          disabled={regenerating}
-          className="flex items-center gap-2 text-sm text-red-500 hover:text-red-600 font-medium transition-colors disabled:opacity-50"
-        >
-          <RefreshCw size={14} className={regenerating ? "animate-spin" : ""} />
-          {regenerating ? "Regenerating..." : "Regenerate API Key"}
-        </button>
-        <p className="text-xs text-gray-400 mt-2">⚠️ Regenerating will invalidate your old key immediately.</p>
-      </motion.div>
 
+        <div className="mt-6 border-t border-white/[0.06] pt-6">
+          <p className="text-sm font-medium text-text-primary">
+            Regenerate key
+          </p>
+          <p className="mt-1 text-sm text-text-secondary">
+            This invalidates the old key the moment it runs. Any integration
+            still using it will start returning 401.
+          </p>
+          {!confirmRegenerate ? (
+            <button
+              onClick={() => setConfirmRegenerate(true)}
+              className="btn-ghost mt-4"
+            >
+              Regenerate…
+            </button>
+          ) : (
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                onClick={regenerateKey}
+                disabled={regenerating}
+                className="inline-flex items-center gap-1.5 rounded-full bg-signal-negative px-4 py-2 text-sm font-medium text-white transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.97] disabled:opacity-60"
+              >
+                {regenerating && (
+                  <RefreshCw
+                    size={13}
+                    strokeWidth={2.25}
+                    className="animate-spin"
+                  />
+                )}
+                Yes, replace the key
+              </button>
+              <button
+                onClick={() => setConfirmRegenerate(false)}
+                disabled={regenerating}
+                className="rounded-full px-4 py-2 text-sm text-text-secondary transition-colors hover:bg-white/5 hover:text-text-primary"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+        </div>
+      </Section>
 
-        {/* CURRENT PLAN */}
-<motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="bg-white border border-gray-100 rounded-2xl p-6 mb-6">
-  <h2 className="font-bold text-[#111] mb-4">Current Plan</h2>
-
-  <div className="flex items-center justify-between p-4 bg-[#f5f5f0] rounded-xl mb-4">
-    <div>
-      <p className="text-xs text-gray-500 mb-1">Active Plan</p>
-      <p className="text-lg font-black text-[#111]">Free</p>
-      <p className="text-xs text-gray-500 mt-1">10,000 events/month · 7-day retention</p>
-    </div>
-    <span className="bg-green-100 text-green-600 text-xs font-semibold px-3 py-1 rounded-full">Active</span>
-  </div>
-
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-    <div className="border border-[#ff5c00] rounded-xl p-4 relative">
-      <span className="absolute -top-2 left-4 bg-[#ff5c00] text-white text-xs font-bold px-2 py-0.5 rounded-full">Popular</span>
-      <h3 className="font-bold text-[#111] mb-1">Startup</h3>
-      <p className="text-2xl font-black text-[#111] mb-1">$29<span className="text-sm text-gray-400 font-normal">/mo</span></p>
-      <p className="text-xs text-gray-500 mb-3">1M events · 90-day retention · AI insights</p>
-      <button className="w-full bg-[#ff5c00] text-white py-2 rounded-lg text-sm font-bold hover:bg-[#e05000] transition-colors">
-        Upgrade to Startup
-      </button>
-    </div>
-
-    <div className="border border-gray-200 rounded-xl p-4">
-      <h3 className="font-bold text-[#111] mb-1">Enterprise</h3>
-      <p className="text-2xl font-black text-[#111] mb-1">Custom</p>
-      <p className="text-xs text-gray-500 mb-3">Unlimited events · 1-year retention · Priority support</p>
-      <button className="w-full bg-[#111] text-white py-2 rounded-lg text-sm font-bold hover:bg-[#333] transition-colors">
-        Contact Us
-      </button>
-    </div>
-  </div>
-</motion.div>
-
-      {/* INTEGRATION EXAMPLE */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-[#111] rounded-2xl p-6">
-        <h2 className="font-bold text-white mb-4">Quick Integration</h2>
-        <p className="text-gray-400 text-xs mb-3">Add this to your frontend to start tracking events:</p>
-        <pre className="text-green-400 text-xs leading-relaxed overflow-x-auto">{`fetch("${API_URL}/events", {
+      <Section title="Quick integration">
+        <div className="overflow-hidden rounded-xl border border-white/[0.06] bg-black">
+          <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5 text-xs text-text-tertiary">
+            <span className="num">POST /events</span>
+            <span className="num">node · browser · any client</span>
+          </div>
+          <pre className="num overflow-x-auto p-4 text-xs leading-relaxed text-white/90">
+{`fetch("${API_URL}/events", {
   method: "POST",
   headers: {
-    "X-API-Key": "${company?.api_key}",
-    "Content-Type": "application/json"
+    "X-API-Key": "${company?.api_key || "<your-key>"}",
+    "Content-Type": "application/json",
   },
   body: JSON.stringify({
     event_type: "page_visit",
     page_url: window.location.pathname,
-    user_id: "user_123"
-  })
-})`}</pre>
-      </motion.div>
+    user_id: "user_123",
+  }),
+});`}
+          </pre>
+        </div>
+      </Section>
     </div>
   );
 }
+
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Reveal className="mt-12">
+      <section>
+      <h2 className="mb-4 text-2xl font-semibold">{title}</h2>
+      <div className="panel p-6">{children}</div>
+      </section>
+    </Reveal>
+  );
+}
+
+function KV({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="grid grid-cols-[120px,1fr] items-center gap-3 py-2 text-sm">
+      <span className="text-text-tertiary">{label}</span>
+      <span className="text-text-primary">{value}</span>
+    </div>
+  );
+}
+

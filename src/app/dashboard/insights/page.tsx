@@ -1,105 +1,142 @@
 "use client";
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Brain, RefreshCw, Sparkles } from "lucide-react";
 import axios from "axios";
+import { motion } from "framer-motion";
+import { RefreshCw, Sparkles } from "lucide-react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
+type Summary = {
+  total_events: number;
+  signups: number;
+  top_pages: unknown[];
+  suspicious_ips: number;
+};
 
 export default function InsightsPage() {
   const [insights, setInsights] = useState<string>("");
-  const [summary, setSummary] = useState<any>(null);
+  const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(false);
-
-  function getToken() {
-    return localStorage.getItem("token");
-  }
+  const [generatedAt, setGeneratedAt] = useState<Date | null>(null);
+  const [error, setError] = useState<string>("");
 
   async function fetchInsights() {
     setLoading(true);
+    setError("");
     try {
       const res = await axios.get(`${API_URL}/insights/`, {
-        headers: { Authorization: `Bearer ${getToken()}` }
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
       setInsights(res.data.insights);
       setSummary(res.data.data_summary);
-    } catch (e) {
-      console.error(e);
+      setGeneratedAt(new Date());
+    } catch {
+      setError("Analysis failed. Try again in a moment.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="p-6 md:p-10 max-w-5xl mx-auto">
-      <div className="flex items-center justify-between mb-10">
+    <div className="mx-auto max-w-4xl px-5 py-10 md:px-8 md:py-14">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-[#111]">AI <span className="text-[#ff5c00]">Insights</span></h1>
-          <p className="text-gray-500 text-sm mt-1">Let AI analyze your data and tell you what to do next.</p>
+          <h1 className="text-4xl font-semibold md:text-5xl">
+            Written analysis
+          </h1>
+          <p className="mt-3 max-w-xl text-lg text-text-secondary">
+            Behavix sends your workspace stats to Groq llama-3.3-70b-versatile
+            and shows the short brief it writes. Runs only when you click Generate.
+          </p>
         </div>
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+        <button
           onClick={fetchInsights}
           disabled={loading}
-          className="flex items-center gap-2 bg-[#ff5c00] text-white px-6 py-3 rounded-xl font-bold hover:bg-[#e05000] transition-colors disabled:opacity-50"
+          className="btn-primary disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {loading ? <RefreshCw size={16} className="animate-spin" /> : <Sparkles size={16} />}
-          {loading ? "Analyzing..." : "Generate Insights"}
-        </motion.button>
+          {loading ? (
+            <>
+              <RefreshCw size={15} strokeWidth={2.25} className="animate-spin" />
+              Analyzing…
+            </>
+          ) : (
+            <><Sparkles size={15} strokeWidth={2.25} />Generate</>
+          )}
+        </button>
       </div>
 
-      {/* DATA SUMMARY */}
       {summary && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8"
-        >
-          {[
-            { label: "Total Events", value: summary.total_events },
-            { label: "Sign Ups", value: summary.signups },
-            { label: "Top Pages", value: summary.top_pages.length },
-            { label: "Suspicious IPs", value: summary.suspicious_ips },
-          ].map((s, i) => (
-            <div key={i} className={`rounded-2xl p-5 ${i === 0 ? "bg-[#ff5c00] text-white" : "bg-white border border-gray-100"}`}>
-              <p className={`text-xs mb-1 ${i === 0 ? "text-orange-200" : "text-gray-500"}`}>{s.label}</p>
-              <p className={`text-3xl font-black ${i === 0 ? "text-white" : "text-[#111]"}`}>{s.value}</p>
-            </div>
-          ))}
-        </motion.div>
+        <section className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+          <SummaryCell label="Total events" value={summary.total_events} />
+          <SummaryCell label="Sign-ups" value={summary.signups} />
+          <SummaryCell label="Top pages" value={summary.top_pages.length} />
+          <SummaryCell label="Suspicious IPs" value={summary.suspicious_ips} />
+        </section>
       )}
 
-      {/* INSIGHTS */}
-      {insights ? (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white border border-gray-100 rounded-2xl p-8"
-        >
-          <div className="flex items-center gap-2 mb-6">
-            <div className="w-8 h-8 bg-[#ff5c00]/10 rounded-lg flex items-center justify-center">
-              <Brain size={16} className="text-[#ff5c00]" />
+      <section className={summary ? "mt-4" : "mt-10"}>
+        {error && (
+          <p className="mb-4 text-sm text-signal-negative">{error}</p>
+        )}
+        {insights ? (
+          <motion.article
+            initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="panel relative overflow-hidden"
+          >
+            <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#bf5af2] to-transparent" />
+            <header className="flex items-center justify-between px-8 pt-6">
+              <h2 className="text-2xl font-semibold">Brief</h2>
+              <p className="num text-xs text-text-tertiary">
+                {generatedAt
+                  ? generatedAt.toLocaleString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  : ""}
+              </p>
+            </header>
+            <div className="whitespace-pre-wrap px-8 py-6 text-[17px] leading-[1.6] text-text-primary">
+              {insights}
             </div>
-            <h2 className="font-bold text-[#111]">Groq LLaMA 3.3 Analysis</h2>
+            <footer className="border-t border-white/[0.06] px-8 py-4 text-xs text-text-tertiary">
+              Written by Groq llama-3.3-70b-versatile from your workspace data only.
+              Check the numbers before acting on it.
+            </footer>
+          </motion.article>
+        ) : !loading && (
+          <div className="panel relative overflow-hidden px-6 py-24 text-center">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[90px]"
+              style={{ background: "radial-gradient(closest-side, rgba(191,90,242,0.28), rgba(41,151,255,0.18), transparent)" }}
+            />
+            <Sparkles size={28} strokeWidth={1.75} className="relative mx-auto text-[#dabaff]" />
+            <h3 className="relative mt-5 text-2xl font-semibold text-text-primary">
+              No brief generated yet
+            </h3>
+            <p className="relative mx-auto mt-3 max-w-md text-base text-text-secondary">
+              Press Generate to get a written summary of what the numbers show:
+              top pages, sign-ups and suspicious IPs.
+            </p>
           </div>
-          <div className="prose prose-sm max-w-none text-gray-700 leading-relaxed whitespace-pre-wrap">
-            {insights}
-          </div>
-        </motion.div>
-      ) : (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="bg-white border border-gray-100 rounded-2xl p-16 text-center"
-        >
-          <div className="w-16 h-16 bg-[#ff5c00]/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Brain size={32} className="text-[#ff5c00]" />
-          </div>
-          <h3 className="text-lg font-bold text-[#111] mb-2">No insights yet</h3>
-          <p className="text-gray-500 text-sm">Click "Generate Insights" to let AI analyze your data!</p>
-        </motion.div>
-      )}
+        )}
+      </section>
+    </div>
+  );
+}
+
+function SummaryCell({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="panel px-6 py-5">
+      <p className="text-sm text-text-secondary">{label}</p>
+      <p className="tabular mt-2 font-display text-4xl font-semibold text-text-primary">
+        {value.toLocaleString()}
+      </p>
     </div>
   );
 }

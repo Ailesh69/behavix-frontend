@@ -2,18 +2,146 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #000000;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-sans), "Helvetica Neue", sans-serif;
+    background-color: #000000;
+    color: #f5f5f7;
+    font-size: 17px;
+    line-height: 1.47;
+    letter-spacing: -0.022em;
+  }
+
+  ::selection {
+    background-color: rgba(41, 151, 255, 0.4);
+    color: #ffffff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #000000;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2c2c2e;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #424245;
+    background-clip: padding-box;
+    border: 2px solid transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid #2997ff;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #6e6e73;
+  }
+
+  h1, h2, h3 {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-sans), "Helvetica Neue", sans-serif;
+  }
 }
 
-html {
-  scroll-behavior: smooth;
+@layer components {
+  /* Apple's pill button */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-accent px-[22px] py-[11px] text-[17px] font-normal leading-none text-white transition-[background-color,transform] duration-200 ease-apple hover:bg-accent-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary-sm {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-accent px-[14px] py-[6px] text-xs text-white transition-[background-color,transform] duration-200 ease-apple hover:bg-accent-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-border-strong px-[18px] py-[9px] text-sm text-text-primary transition-[background-color,border-color,transform] duration-200 ease-apple hover:border-text-tertiary hover:bg-white/5 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  /* Apple's "Learn more >" text link */
+  .link-chevron {
+    @apply inline-flex items-center gap-0.5 text-accent-link transition-colors hover:underline;
+  }
+  .panel {
+    @apply rounded-xl bg-tile;
+  }
+  .input {
+    @apply w-full rounded-md border border-border-strong bg-muted/60 px-4 py-3 text-[17px] text-text-primary transition-[border-color,box-shadow,background-color] duration-200 ease-apple placeholder:text-[#6e6e73] hover:border-text-tertiary focus:border-accent-link focus:bg-muted focus:outline-none focus:ring-4 focus:ring-accent-link/20;
+  }
 }
 
-body {
-  font-family: 'Inter', sans-serif;
-  background-color: #fafaf8;
-  color: #111111;
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    font-family: "SF Mono", ui-monospace, var(--font-mono), monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .hairline {
+    border: 1px solid #2c2c2e;
+  }
+  .hairline-t {
+    border-top: 1px solid #2c2c2e;
+  }
+  .hairline-b {
+    border-bottom: 1px solid #2c2c2e;
+  }
+  .hairline-y {
+    border-top: 1px solid #2c2c2e;
+    border-bottom: 1px solid #2c2c2e;
+  }
+  /* Apple Pro-page headline sheen; used once per page at most */
+  .text-sheen {
+    background: linear-gradient(100deg, #f5f5f7 0%, #c7d6ff 35%, #a78bfa 62%, #f0abfc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glass {
+    background-color: rgba(22, 22, 23, 0.72);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
