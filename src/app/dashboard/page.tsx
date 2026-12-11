@@ -10,6 +10,7 @@ import {
   AreaChart,
 } from "recharts";
 import axios from "axios";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { AlertTriangle, Copy, Check, RefreshCw } from "lucide-react";
 
@@ -45,6 +46,7 @@ export default function Dashboard() {
   const [suspiciousIps, setSuspiciousIps] = useState<IpRow[]>([]);
   const [events, setEvents] = useState<EventRow[]>([]);
   const [company, setCompany] = useState<Company | null>(null);
+  const [isDemo] = useState(() => typeof window !== "undefined" && localStorage.getItem("demo") === "1");
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
 
@@ -112,6 +114,17 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-10 md:px-8 md:py-14">
+      {isDemo && (
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent-link/30 bg-accent-link/10 px-5 py-3 text-sm text-text-primary">
+          <span>
+            Demo workspace. Background traffic is simulated every hour; your clicks in the demo shop
+            are real. Press Refresh to see them.
+          </span>
+          <Link href="/demo" className="text-accent-link hover:underline">
+            Back to the demo shop
+          </Link>
+        </div>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl font-semibold md:text-5xl">

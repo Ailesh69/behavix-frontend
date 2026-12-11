@@ -23,6 +23,7 @@ export default function Login() {
         password,
       });
       localStorage.setItem("token", res.data.access_token);
+      localStorage.removeItem("demo");
       router.push("/dashboard");
     } catch (err) {
       const anyErr = err as { response?: { data?: { detail?: unknown } } };

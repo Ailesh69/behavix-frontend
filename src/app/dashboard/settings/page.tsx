@@ -48,8 +48,9 @@ export default function SettingsPage() {
       );
       setCompany(res.data);
       setConfirmRegenerate(false);
-    } catch {
-      /* ignore */
+    } catch (err) {
+      const status = (err as { response?: { status?: number } }).response?.status;
+      alert(status === 403 ? "The demo workspace key can't be changed." : "Could not regenerate the key. Try again.");
     } finally {
       setRegenerating(false);
     }

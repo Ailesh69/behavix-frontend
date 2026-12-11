@@ -42,6 +42,7 @@ export default function DashboardLayout({
 
   function handleLogout() {
     localStorage.removeItem("token");
+    localStorage.removeItem("demo");
     router.push("/login");
   }
 

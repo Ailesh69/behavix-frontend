@@ -44,6 +44,9 @@ function Nav() {
       <div className="mx-auto flex h-12 max-w-[1024px] items-center justify-between px-6">
         <Logo />
         <nav className="flex items-center gap-6 text-xs text-[#d2d2d7]">
+          <Link href="/demo" className="transition-colors hover:text-white">
+            Live demo
+          </Link>
           <a href={REPO} className="transition-colors hover:text-white">
             GitHub
           </a>
@@ -101,10 +104,10 @@ function Hero() {
           <Link href="/register" className="btn-primary">
             Create a free workspace
           </Link>
-          <a href={REPO} className="link-chevron text-[17px]">
-            Read the source
+          <Link href="/demo" className="link-chevron text-[17px]">
+            Try the live demo
             <ChevronRight size={16} strokeWidth={2.25} />
-          </a>
+          </Link>
         </motion.div>
       </div>
     </section>
