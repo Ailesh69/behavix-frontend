@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ChevronRight } from "lucide-react";
@@ -11,7 +11,19 @@ const API_BASE =
 const REPO = "https://github.com/Ailesh69/behavix";
 const ease = [0.16, 1, 0.3, 1] as const;
 
-const codeSnippet = `fetch("${API_BASE}/events", {
+type Lang = {
+  id: string;
+  label: string;
+  keywords: RegExp;
+  code: string;
+};
+
+const LANGS: Lang[] = [
+  {
+    id: "js",
+    label: "JavaScript",
+    keywords: /\b(?:fetch|method|headers|body|JSON|stringify)\b/,
+    code: `fetch("${API_BASE}/events", {
   method: "POST",
   headers: {
     "X-API-Key": "<your-64-char-key>",
@@ -22,7 +34,69 @@ const codeSnippet = `fetch("${API_BASE}/events", {
     page_url: "/pricing",
     user_id: "u_8421",
   }),
-});`;
+});`,
+  },
+  {
+    id: "py",
+    label: "Python",
+    keywords: /\b(?:import|requests|post|headers|json)\b/,
+    code: `import requests
+
+requests.post(
+    "${API_BASE}/events",
+    headers={"X-API-Key": "<your-64-char-key>"},
+    json={
+        "event_type": "page_visit",
+        "page_url": "/pricing",
+        "user_id": "u_8421",
+    },
+)`,
+  },
+  {
+    id: "java",
+    label: "Java",
+    keywords:
+      /\b(?:import|HttpClient|HttpRequest|HttpResponse|URI|BodyPublishers|BodyHandlers|newHttpClient|newBuilder|header|POST|send|build|create|ofString)\b/,
+    code: `import java.net.URI;
+import java.net.http.*;
+
+var body = "{\\"event_type\\":\\"page_visit\\","
+         + "\\"page_url\\":\\"/pricing\\","
+         + "\\"user_id\\":\\"u_8421\\"}";
+
+HttpClient.newHttpClient().send(
+    HttpRequest.newBuilder(URI.create("${API_BASE}/events"))
+        .header("X-API-Key", "<your-64-char-key>")
+        .header("Content-Type", "application/json")
+        .POST(HttpRequest.BodyPublishers.ofString(body))
+        .build(),
+    HttpResponse.BodyHandlers.ofString()
+);`,
+  },
+  {
+    id: "c",
+    label: "C",
+    keywords:
+      /\b(?:include|CURL|curl_easy_init|curl_slist|curl_slist_append|curl_easy_setopt|curl_easy_perform|curl_easy_cleanup|curl_slist_free_all|CURLOPT_URL|CURLOPT_HTTPHEADER|CURLOPT_POSTFIELDS)\b/,
+    code: `#include <curl/curl.h>
+
+CURL *c = curl_easy_init();
+struct curl_slist *h = NULL;
+h = curl_slist_append(h, "X-API-Key: <your-64-char-key>");
+h = curl_slist_append(h, "Content-Type: application/json");
+
+curl_easy_setopt(c, CURLOPT_URL, "${API_BASE}/events");
+curl_easy_setopt(c, CURLOPT_HTTPHEADER, h);
+curl_easy_setopt(c, CURLOPT_POSTFIELDS,
+  "{\\"event_type\\":\\"page_visit\\","
+  "\\"page_url\\":\\"/pricing\\","
+  "\\"user_id\\":\\"u_8421\\"}");
+
+curl_easy_perform(c);
+curl_slist_free_all(h);
+curl_easy_cleanup(c);`,
+  },
+];
 
 export default function Landing() {
   return (
@@ -124,6 +198,8 @@ function CodeWindow() {
   const rotateX = useTransform(scrollYProgress, [0, 1], [22, 0]);
   const scale = useTransform(scrollYProgress, [0, 1], [0.86, 1]);
   const opacity = useTransform(scrollYProgress, [0, 0.5], [0.3, 1]);
+  const [tab, setTab] = useState<string>("js");
+  const active = LANGS.find((l) => l.id === tab) ?? LANGS[0];
 
   return (
     <section className="px-6 pb-28 md:pb-40" style={{ perspective: 1400 }}>
@@ -133,19 +209,37 @@ function CodeWindow() {
         className="mx-auto max-w-[880px]"
       >
         <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0d0d0f] shadow-[0_40px_120px_-30px_rgba(41,151,255,0.35),0_0_0_1px_rgba(255,255,255,0.04)]">
-          <div className="flex items-center gap-2 border-b border-white/[0.06] bg-white/[0.02] px-4 py-3">
+          <div className="flex items-center gap-2 border-b border-white/[0.06] bg-white/[0.02] px-4 py-2.5">
             <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
             <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
             <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-            <span className="num ml-3 text-xs text-text-tertiary">
-              POST /events
-            </span>
+            <div role="tablist" aria-label="Language" className="ml-3 flex gap-0.5">
+              {LANGS.map((l) => {
+                const on = l.id === tab;
+                return (
+                  <button
+                    key={l.id}
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setTab(l.id)}
+                    className={
+                      "rounded-md px-3 py-1 text-xs transition-colors " +
+                      (on
+                        ? "bg-white/10 text-white"
+                        : "text-text-tertiary hover:text-white")
+                    }
+                  >
+                    {l.label}
+                  </button>
+                );
+              })}
+            </div>
             <span className="num ml-auto hidden text-xs text-text-tertiary sm:inline">
-              any client · any language
+              POST /events
             </span>
           </div>
           <pre className="num overflow-x-auto px-6 py-6 text-[13px] leading-[1.75] text-[#d2d2d7] md:px-8 md:text-[15px]">
-            <Highlighted code={codeSnippet} />
+            <Highlighted code={active.code} keywords={active.keywords} />
           </pre>
         </div>
       </motion.div>
@@ -160,27 +254,33 @@ function CodeWindow() {
   );
 }
 
-// Xcode-dark-style colouring: strings, object keys, and call names.
-function Highlighted({ code }: { code: string }) {
-  const parts = code.split(/("(?:[^"\\]|\\.)*"|\b[a-z_]+(?=:)|\b(?:fetch|JSON|stringify)\b)/g);
+// Minimal syntax colouring: strings, line comments, and a per-language keyword
+// set. Enough character for a page figure; not a full parser.
+function Highlighted({ code, keywords }: { code: string; keywords: RegExp }) {
+  const pattern = new RegExp(
+    `("(?:[^"\\\\]|\\\\.)*"|//[^\\n]*|#[^\\n]*|${keywords.source})`,
+    "g",
+  );
+  const parts = code.split(pattern);
   return (
     <>
       {parts.map((p, i) => {
+        if (!p) return null;
         if (p.startsWith('"'))
           return (
             <span key={i} className="text-[#ff8170]">
               {p}
             </span>
           );
-        if (/^(fetch|JSON|stringify)$/.test(p))
+        if (p.startsWith("//") || p.startsWith("#"))
           return (
-            <span key={i} className="text-[#67b7a4]">
+            <span key={i} className="text-text-tertiary">
               {p}
             </span>
           );
-        if (/^[a-z_]+$/.test(p))
+        if (keywords.test(p))
           return (
-            <span key={i} className="text-[#dabaff]">
+            <span key={i} className="text-[#67b7a4]">
               {p}
             </span>
           );
