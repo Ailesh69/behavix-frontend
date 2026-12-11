@@ -75,10 +75,10 @@ function Hero() {
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 2, ease }}
-        className="pointer-events-none absolute left-1/2 top-0 -z-0 h-[640px] w-[1100px] -translate-x-1/2 rounded-full blur-[120px]"
+        className="pointer-events-none absolute left-1/2 top-[-40px] -z-0 h-[420px] w-[820px] -translate-x-1/2 rounded-full blur-[120px]"
         style={{
           background:
-            "radial-gradient(closest-side, rgba(41,151,255,0.38), rgba(124,58,237,0.28) 50%, rgba(236,72,153,0.12) 75%, transparent)",
+            "radial-gradient(closest-side, rgba(41,151,255,0.22), transparent)",
         }}
       />
       <div className="relative mx-auto max-w-[1100px]">
@@ -235,19 +235,12 @@ function Bento() {
 
           <Reveal delay={0.1}>
             <div className={tile}>
-              <p
-                className="font-display text-[120px] font-semibold leading-none tracking-[-0.05em]"
-                style={{
-                  background: "linear-gradient(180deg,#f5f5f7,#2997ff)",
-                  WebkitBackgroundClip: "text",
-                  color: "transparent",
-                }}
-              >
-                30
-              </p>
-              <p className="mt-4 text-lg text-text-secondary">
-                <span className="text-text-primary">days of trends</span>, top
-                pages, top buttons, feature adoption and suspicious sign-up IPs.
+              <h3 className="text-2xl font-semibold md:text-3xl">
+                A 30-day window
+              </h3>
+              <p className="mt-6 text-lg text-text-secondary">
+                Trends, top pages, top buttons, feature adoption and suspicious
+                sign-up IPs. One screen, no date pickers.
               </p>
             </div>
           </Reveal>
@@ -335,10 +328,10 @@ function CTA() {
     <section className="relative overflow-hidden px-6 py-32 text-center md:py-44">
       <div
         aria-hidden
-        className="pointer-events-none absolute bottom-[-300px] left-1/2 h-[600px] w-[1000px] -translate-x-1/2 rounded-full blur-[120px]"
+        className="pointer-events-none absolute bottom-[-220px] left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full blur-[120px]"
         style={{
           background:
-            "radial-gradient(closest-side, rgba(191,90,242,0.35), rgba(41,151,255,0.25) 55%, transparent)",
+            "radial-gradient(closest-side, rgba(41,151,255,0.18), transparent)",
         }}
       />
       <Reveal className="relative">
